@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.firebase/
+.env
+.env.*
+!.env.example
+*service-account*.json
+*debug-token*
+*.log

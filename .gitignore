@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.gradle/
+.idea/
+*.iml
+local.properties
+.env
+.env.*
+!.env.example
+**/google-services.json
+**/firebase_live.xml
+*service-account*.json
+*debug-token*
+.DS_Store

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- MANDATORY per modern-web-guidance (dark-mode): prevent FOUC and theme native UI -->
+    <meta name="color-scheme" content="light dark" />
+    <title>SEADs — Un-Wipeable Portable Memory &amp; Legacy Capsules</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-cluster">
+        <div class="seed-emblem" aria-hidden="true">◆</div>
+        <div>
+          <div class="brand-row">
+            <span class="brand-title">SEADs</span>
+            <span class="badge badge-protocol">SEAD-CAPSULE/1.0</span>
+            <span class="badge badge-hybrid">Firebase AI Logic · Hybrid</span>
+          </div>
+          <p class="brand-tagline">
+            Un-wipeable portable memory &amp; legacy capsules — survives when the cloud dies.
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="blackout-switch" title="Sever cloud access to prove your .sead capsule survives 100% offline">
+          <input type="checkbox" id="blackoutToggle" />
+          <span class="blackout-label">Simulate Cloud Blackout</span>
+        </label>
+
+        <button type="button" class="btn btn-secondary" id="openFirebaseDialogBtn">
+          <span id="firebaseStatusDot" class="status-dot status-local" aria-hidden="true"></span>
+          <span id="firebaseStatusText">Firebase AI Logic Config</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- LEFT COLUMN: Capsule Library & Portable Import/Export -->
+      <aside class="panel sidebar-panel" aria-label="Capsule Vault">
+        <div class="panel-header">
+          <h2 class="panel-title">Local Capsule Vault</h2>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm" id="importCapsuleBtn">Import .sead</button>
+            <input type="file" id="importFileInput" accept=".sead,.json,.enc" hidden />
+            <button type="button" class="btn btn-sm btn-primary" id="newCapsuleBtn">+ New</button>
+          </div>
+        </div>
+
+        <p class="helper-copy">
+          Stored on-device in IndexedDB. Export any capsule as a portable <code>.sead</code> file you own forever.
+        </p>
+
+        <ul id="capsuleList" class="capsule-list" role="list"></ul>
+
+        <div class="merkle-card" id="merkleCard">
+          <div class="merkle-header">
+            <span class="merkle-label">On-Device Merkle Integrity</span>
+            <span id="merkleBadge" class="badge badge-verified">SHA-256 INTACT</span>
+          </div>
+          <code id="merkleRootDisplay" class="hash-mono">—</code>
+          <div class="merkle-actions">
+            <button type="button" class="btn btn-sm" id="exportPlainBtn">Export .sead</button>
+            <button type="button" class="btn btn-sm" id="openEncryptDialogBtn">Seal AES-256</button>
+            <button type="button" class="btn btn-sm" id="reverifyCapsuleBtn">Re-Audit Hash</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER COLUMN: Hybrid AI Query + On-Device Witness Verifier -->
+      <section class="panel center-panel" aria-label="Hybrid Query and Witness Audit">
+        <div class="capsule-banner">
+          <div>
+            <span id="activeCategoryBadge" class="badge badge-subtle">Family Legacy</span>
+            <h1 id="activeCapsuleTitle" class="capsule-heading">Loading Capsule…</h1>
+            <p id="activeCapsuleDesc" class="capsule-desc"></p>
+          </div>
+        </div>
+
+        <form id="queryForm" class="query-box">
+          <div class="query-controls-row">
+            <label class="field-inline">
+              <span>Inference Mode</span>
+              <select id="inferenceModeSelect">
+                <option value="PREFER_ON_DEVICE">PREFER_ON_DEVICE (Gemini Nano → Cloud Fallback)</option>
+                <option value="ONLY_ON_DEVICE">ONLY_ON_DEVICE (Strict Local Zero-Cloud)</option>
+                <option value="PREFER_IN_CLOUD">PREFER_IN_CLOUD (Cloud gemini-4-hydrogen → Local)</option>
+              </select>
+            </label>
+
+            <div class="quick-prompts" id="quickPrompts" aria-label="Sample questions"></div>
+          </div>
+
+          <div class="query-input-row">
+            <input
+              type="text"
+              id="queryInput"
+              placeholder="Ask this .sead capsule anything (works offline or with Firebase AI Logic)…"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="askBtn">Ask Capsule</button>
+          </div>
+        </form>
+
+        <!-- Live Execution Telemetry Bar -->
+        <div id="telemetryBar" class="telemetry-bar" hidden>
+          <span id="telemetryEngine" class="telemetry-pill">Engine: —</span>
+          <span id="telemetryLatency" class="telemetry-meta">0 ms</span>
+          <span id="telemetryTokens" class="telemetry-meta">0 prompt tokens</span>
+          <button
+            type="button"
+            class="btn btn-sm btn-warning"
+            id="tamperDrillBtn"
+            title="Inject a 1-word hallucination/mutation into the AI quote to watch On-Device Witness catch and quarantine it live"
+          >
+            ⚡ Run Witness Hallucination Drill
+          </button>
+        </div>
+
+        <!-- Witness Verdict & Grounded Answer Output -->
+        <div id="answerSection" class="answer-section" hidden>
+          <div id="witnessBanner" class="witness-banner">
+            <div>
+              <strong id="witnessVerdictTitle">WITNESS SEALED</strong>
+              <p id="witnessVerdictSub" class="witness-sub"></p>
+            </div>
+            <span id="witnessTimingBadge" class="badge">0.2 ms</span>
+          </div>
+
+          <div class="answer-card">
+            <h3 class="section-kicker">Synthesized Answer</h3>
+            <p id="answerText" class="answer-prose"></p>
+          </div>
+
+          <div class="citations-block">
+            <h3 class="section-kicker">Character-for-Character Witness Proofs</h3>
+            <div id="citationsList" class="citations-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Locked Primary Source Records -->
+      <aside class="panel records-panel" aria-label="Locked Source Records">
+        <div class="panel-header">
+          <h2 class="panel-title">Sealed Records (<span id="recordCountSpan">0</span>)</h2>
+          <button type="button" class="btn btn-sm btn-primary" id="openAddRecordBtn">+ Seal Memory</button>
+        </div>
+        <div id="recordsList" class="records-list scroller"></div>
+      </aside>
+    </main>
+
+    <!-- MODAL 1: Seal New Memory / Multimodal Image Digitizer (native <dialog> per modern-web-guidance) -->
+    <dialog id="addRecordDialog" closedby="any" aria-labelledby="addRecordTitle">
+      <div class="dialog-inner">
+        <div class="dialog-header">
+          <h1 id="addRecordTitle" class="dialog-title">Seal Memory into Capsule</h1>
+          <form method="dialog">
+            <button type="submit" value="cancel" class="btn btn-sm" aria-label="Close dialog">✕</button>
+          </form>
+        </div>
+
+        <div class="multimodal-box">
+          <div>
+            <strong>Optional: Multimodal Heirloom Image Scan (PNG / JPEG)</strong>
+            <p class="helper-copy">
+              Uses Firebase AI Logic (<code>PREFER_ON_DEVICE</code>) to transcribe a photographed recipe card or letter.
+            </p>
+          </div>
+          <label class="btn btn-sm btn-secondary">
+            Scan Image
+            <input type="file" id="scanImageInput" accept="image/png,image/jpeg" hidden />
+          </label>
+        </div>
+        <p id="scanStatusMsg" class="helper-copy" hidden></p>
+
+        <form id="addRecordForm" class="stack-form">
+          <label>
+            <span>Record Title</span>
+            <input type="text" id="recTitleInput" required autofocus placeholder="e.g., Grandpa's Peach Graft Timing" />
+          </label>
+          <div class="grid-two">
+            <label>
+              <span>Author / Witness</span>
+              <input type="text" id="recAuthorInput" placeholder="e.g., Family Steward" />
+            </label>
+            <label>
+              <span>Recorded Date</span>
+              <input type="date" id="recDateInput" />
+            </label>
+          </div>
+          <label>
+            <span>Tags (comma-separated)</span>
+            <input type="text" id="recTagsInput" placeholder="orchard, grafting, spring" />
+          </label>
+          <label>
+            <span>Primary Text (SHA-256 Sealed On-Device)</span>
+            <textarea id="recContentInput" rows="5" required placeholder="Write or paste the exact memory, measurements, or witness text…"></textarea>
+          </label>
+          <div class="dialog-footer">
+            <button type="button" class="btn" id="cancelAddRecordBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Compute SHA-256 &amp; Seal</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- MODAL 2: Create New Capsule -->
+    <dialog id="newCapsuleDialog" closedby="any" aria-labelledby="newCapsuleTitle">
+      <div class="dialog-inner">
+        <div class="dialog-header">
+          <h1 id="newCapsuleTitle" class="dialog-title">Mint New .sead Capsule</h1>
+          <form method="dialog">
+            <button type="submit" value="cancel" class="btn btn-sm" aria-label="Close dialog">✕</button>
+          </form>
+        </div>
+        <form id="newCapsuleForm" class="stack-form">
+          <label>
+            <span>Capsule Title</span>
+            <input type="text" id="capTitleInput" required autofocus placeholder="e.g., Taylor Family Oral History" />
+          </label>
+          <div class="grid-two">
+            <label>
+              <span>Category</span>
+              <input type="text" id="capCategoryInput" placeholder="Family Legacy" />
+            </label>
+            <label>
+              <span>Steward</span>
+              <input type="text" id="capStewardInput" placeholder="Archive Owner" />
+            </label>
+          </div>
+          <label>
+            <span>Description</span>
+            <textarea id="capDescInput" rows="3" placeholder="What this portable capsule preserves…"></textarea>
+          </label>
+          <div class="dialog-footer">
+            <button type="button" class="btn" id="cancelNewCapsuleBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Capsule</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- MODAL 3: AES-256-GCM Encrypted Capsule Export / Decrypt -->
+    <dialog id="encryptDialog" closedby="any" aria-labelledby="encryptDialogTitle">
+      <div class="dialog-inner">
+        <div class="dialog-header">
+          <h1 id="encryptDialogTitle" class="dialog-title">AES-256-GCM Passphrase Seal</h1>
+          <form method="dialog">
+            <button type="submit" value="cancel" class="btn btn-sm" aria-label="Close dialog">✕</button>
+          </form>
+        </div>
+        <p class="helper-copy">
+          Derives a 256-bit key locally via WebCrypto PBKDF2-SHA256 (250,000 iterations). Your passphrase never leaves this device.
+        </p>
+        <form id="encryptForm" class="stack-form">
+          <label>
+            <span>Passphrase (minimum 4 characters)</span>
+            <input type="password" id="passphraseInput" minlength="4" required autofocus />
+          </label>
+          <p id="encryptErrorMsg" class="error-text" hidden></p>
+          <div class="dialog-footer">
+            <button type="button" class="btn" id="cancelEncryptBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="encryptSubmitBtn">Download .sead.enc</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- MODAL 4: Firebase AI Logic Configuration -->
+    <dialog id="firebaseDialog" closedby="any" aria-labelledby="firebaseDialogTitle">
+      <div class="dialog-inner">
+        <div class="dialog-header">
+          <h1 id="firebaseDialogTitle" class="dialog-title">Firebase AI Logic Connection</h1>
+          <form method="dialog">
+            <button type="submit" value="cancel" class="btn btn-sm" aria-label="Close dialog">✕</button>
+          </form>
+        </div>
+        <p class="helper-copy">
+          Paste your Firebase Web App config JSON to activate live <code>firebase/ai</code> Hybrid Inference (<code>PREFER_ON_DEVICE</code> Gemini Nano + <code>gemini-4-hydrogen</code> cloud fallback) protected by <strong>Firebase App Check</strong>. Credentials stay in browser <code>localStorage</code> and are never committed.
+        </p>
+        <form id="firebaseConfigForm" class="stack-form">
+          <label>
+            <span>Firebase Web Config JSON (<code>{ apiKey, projectId, appId, ... }</code>)</span>
+            <textarea
+              id="firebaseJsonInput"
+              rows="5"
+              autofocus
+              placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
+            ></textarea>
+          </label>
+          <div class="grid-two">
+            <label>
+              <span>reCAPTCHA Enterprise Site Key (App Check)</span>
+              <input type="text" id="recaptchaSiteKeyInput" placeholder="6Lc..." />
+            </label>
+            <label>
+              <span>App Check Debug Token (Local Dev Only)</span>
+              <input type="password" id="appCheckDebugInput" placeholder="true or registered UUID" />
+            </label>
+          </div>
+          <p id="firebaseConfigMsg" class="helper-copy"></p>
+          <div class="dialog-footer">
+            <button type="button" class="btn btn-danger" id="clearFirebaseBtn">Disconnect</button>
+            <button type="submit" class="btn btn-primary">Save &amp; Activate Hybrid SDK</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

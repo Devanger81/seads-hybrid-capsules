@@ -1,0 +1,20 @@
+{
+  "name": "seads-hybrid-capsules",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SEADs — Un-Wipeable Portable Memory & Legacy Capsules with Firebase AI Logic Hybrid Inference, Firebase App Check, and On-Device Witness Verification",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5179",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5179",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
